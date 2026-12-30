@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ドパガキ診断</title>
+<meta name="claude:search" content="ショート動画の見すぎをチェックする日本語のスマホ向け診断アプリ。12問に答えるとドパガキ度が%とタイプで出て、見たくなった時の代わりの行動を場所と時間から提案し、ショートを見た時間を毎日記録して減り具合をグラフで確認できる。白と墨に赤を一色だけ使った画面。セルフチェック、習慣改善、デジタルデトックス系のツール。">
+<meta name="description" content="12問でドパガキ度を判定。ショート動画の代わりにやることも見つかる">
+<meta property="og:title" content="ドパガキ診断">
+<meta property="og:description" content="12問でドパガキ度を判定。ショート動画の代わりにやることも見つかる">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dongrishushoku.github.io/dopagaki/">
+<meta name="twitter:card" content="summary">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#161616,#f2f2f0);--sub:light-dark(#5e5e5e,#a9a9a6);--line:light-dark(#d9d9d9,#383838);--red:light-dark(#d9202e,#ff5a62);--on:light-dark(#fff,#121212)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip;padding-bottom:84px}
+main{max-width:560px;margin:auto;padding:20px 20px 32px}
+h1,h2{font-weight:900;line-height:1.25;margin:0;word-break:auto-phrase;text-wrap:balance}h1{font-size:36px}h2{font-size:24px}p{margin:0}
+button,.btn{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;min-height:48px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:700;width:100%}
+.txt{border:0;padding:8px 0;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sub{color:var(--sub);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px}.row>*{flex:1}
+section{display:grid;gap:18px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{max-width:560px;margin:auto;display:flex}nav button{flex:1;border:0;border-radius:0;min-height:60px;color:var(--sub);border-top:3px solid transparent}
+nav [aria-current=page]{color:var(--ink);font-weight:700;border-top-color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.phone{height:min(44vh,360px);aspect-ratio:9/16;margin:auto;border:7px solid #161616;outline:1px solid var(--line);border-radius:26px;overflow:hidden;background:#161616}
+.feed{height:400%;animation:feed 7s infinite cubic-bezier(.7,0,.2,1)}.feed svg{display:block;width:100%;height:25%}
+@keyframes feed{0%,22%{transform:translateY(0)}30%,55%{transform:translateY(-25%)}63%,88%{transform:translateY(-50%)}96%,100%{transform:translateY(-75%)}}
+</style>
+<section id="home">
+<div class="phone" aria-hidden="true"><div class="feed" id="feed"></div></div>
+<h1>あと1本、が止まらない人へ</h1>
+<p>12問でドパガキ度を判定。タイプに合う「ショートの代わり」が見つかります。</p>
+<button class="main" id="start">診断する(約1分)</button>
+<p class="sub">自作の質問によるセルフチェックで、医学的な診断ではありません。回答と記録はこの端末の中だけに保存します。</p>
+</section>
+
+<style>
+.prog{display:flex;gap:4px}.prog i{flex:1;height:4px;background:var(--line);border-radius:2px}.prog .on{background:var(--red)}
+#quiz h2{min-height:4.2em;font-size:26px;display:flex;align-items:center}
+.opts{display:grid;gap:10px}.opts button{min-height:58px;justify-content:flex-start;padding-inline:18px;font-weight:500}.opts [aria-pressed=true]{border:2px solid var(--ink);font-weight:700}
+</style>
+<section id="quiz" hidden>
+<div class="prog" id="prog"></div>
+<p class="sub" id="qno"></p>
+<h2 id="qtext" tabindex="-1"></h2>
+<div class="opts" id="opts"></div>
+<button class="txt" id="back">1つ戻る</button>
+</section>
+
+<style>
+.score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.score b{font-size:88px;line-height:1;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}.score b small{font-size:36px}
+.ax{display:grid;gap:12px}.ax div{display:grid;grid-template-columns:7.5em 1fr 3em;gap:10px;align-items:center;font-size:15px}.ax i{height:10px;background:var(--line);border-radius:2px;overflow:hidden}.ax i span{display:block;height:100%;background:var(--ink)}.ax .top i span{background:var(--red)}.ax .top{font-weight:700}.ax em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.rule{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:10px}
+</style>
+<section id="result" hidden>
+<p class="sub">あなたのドパガキ度</p>
+<div class="score"><b id="pct"></b><h2 id="level"></h2></div>
+<p id="diff" class="sub"></p>
+<div class="ax" id="axes"></div>
+<div class="rule"><h2 id="type"></h2><p id="tdesc"></p><p id="tip"></p></div>
+<button class="main" id="toalt">代わりの行動を探す</button>
+<div class="row"><a class="btn" id="x" target="_blank" rel="noopener">Xでシェア</a><button id="copy">結果をコピー</button></div>
+<button class="txt" id="again">もう一度診断する</button>
+</section>
+
+<style>
+fieldset{border:0;padding:0;margin:0}legend{padding:0 0 8px;font-weight:700}
+.chips button{padding-inline:6px}.chips [aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink);font-weight:700}
+.pick{border-block:2px solid var(--ink);padding:26px 0;min-height:190px;display:grid;align-content:center;gap:8px}.pick h2{font-size:30px}
+</style>
+<section id="alt" hidden>
+<h1 style="font-size:32px">ショート見たい?<br>代わりにこれ</h1>
+<fieldset><legend>今どこ?</legend><div class="row chips" id="place"></div></fieldset>
+<fieldset><legend>何分ある?</legend><div class="row chips" id="mins"></div></fieldset>
+<div class="pick" aria-live="polite"><h2 id="idea"></h2><p class="sub" id="why"></p></div>
+<div class="row"><button id="other">別の案</button><button class="main" id="did" style="width:auto">これをやった</button></div>
+<p id="didmsg" aria-live="polite"></p>
+</section>
+
+<style>
+.big{font-size:56px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.big small{font-size:20px}
+.bars{display:flex;gap:4px;height:170px;border-bottom:1px solid var(--ink)}
+.bars button{flex:1;border:0;border-radius:0;padding:0;min-height:0;flex-direction:column;justify-content:flex-end;font-size:13px;font-variant-numeric:tabular-nums}
+.bars i{display:block;width:100%;background:var(--ink);min-height:2px}.bars .no i{background:var(--line)}.bars .sel i{background:var(--red)}
+.days{display:flex;gap:4px;font-size:13px;color:var(--sub);text-align:center}.days span{flex:1}
+input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:48px;padding:8px 12px;width:100%}
+label{display:grid;gap:4px;font-size:14px;font-weight:700}label input{font-size:16px;font-weight:400}
+</style>
+<section id="log" hidden>
+<div><p class="sub" id="headsub"></p><p class="big" id="head"></p></div>
+<div><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
+<p class="sub">直近7日間、ショートを見た分数。棒を押すとその日を直せます。</p>
+<div class="rule">
+<div class="row"><label>日付<input type="date" id="date"></label><label>見た時間(分)<input type="number" id="min" inputmode="numeric" min="0" max="1440" placeholder="例 45"></label></div>
+<div class="row chips" id="quick"></div>
+<button class="main" id="save">記録する</button>
+<div class="row"><p id="msg" aria-live="polite"></p><button class="txt" id="del" hidden>この日の記録を消す</button></div>
+</div>
+<p id="altcount"></p>
+<p class="sub">時間は自動では取れません。スマホのスクリーンタイム(Androidは利用時間)で、動画アプリの時間を見て入れてください。</p>
+</section>
+</main>
+<nav aria-label="メニュー"><div><button data-go="home">診断</button><button data-go="alt">代わりの行動</button><button data-go="log">記録</button></div></nav>
+
+<script>
+{
+const SHARE_URL='https://dongrishushoku.github.io/dopagaki/';
+const $=i=>document.getElementById(i);
+const AX={auto:'無意識に開く',stop:'止まらない',bore:'待てない',life:'生活に影響'};
+const Q=[
+['auto','気づいたら、ショート動画を開いていた'],
+['stop','「あと1本」と思ってから、何本も見た'],
+['bore','最初の数秒で面白くないと、すぐ次へ送った'],
+['life','布団でショートを見て、寝るのが遅くなった'],
+['auto','信号待ちやレジ待ちでも、スマホを出した'],
+['stop','見終わってから、経った時間に驚いた'],
+['bore','映画やドラマを、倍速か「ながら」で見た'],
+['life','やることを後回しにして、ショートを見た'],
+['auto','通知が来ていないのに、画面をつけて確認した'],
+['stop','やめようと思ったのに、また見た'],
+['bore','長い文章を読む途中で、スマホを触った'],
+['life','食事中や人といる時に、ショートを見た']];
+const OPT=['ない','たまに','よくある','ほぼ毎日'];
+const LV=[[15,'ほぼ無傷'],[35,'ちょいドパ'],[55,'ドパガキ見習い'],[75,'立派なドパガキ'],[100,'ドパガキの王']];
+const TY={
+auto:['無意識オープン型','見たいから開くのではなく、手が勝手に開いているタイプ。','まずは動画アプリをホーム画面から外して、開くまでの手数を増やす。'],
+stop:['あと1本型','開くのは普通。閉じるのが苦手なタイプ。','見る前に終わりの時刻を決めて、アラームをかけてから開く。'],
+bore:['即スワイプ型','待つ時間や、ゆっくりした展開が苦手になっているタイプ。','1日1回、スマホなしで何かを最後まで味わう時間を作る。'],
+life:['夜ふかし後回し型','睡眠ややることの時間が、ショートに流れているタイプ。','寝る時の充電場所を、布団から手が届かない所に変える。']};
+const PL=['家','外出中','職場','布団'],MN=[1,5,15];
+const I=[
+['窓を開けて、外の空気を吸う',[0],1],['コップ1杯の水を飲む',[0,2],1],['机の上の物を3つ片付ける',[0,2],1],['立って、背中と肩を伸ばす',[0,2],1],
+['目に入る赤い物を5つ探す',[1],1],['今聞こえる音を5つ数える',[1,3],1],['次にやることを1つだけ紙に書く',[2,0],1],['遠くを20秒ながめる',[1,2],1],['目を閉じて、ゆっくり10回呼吸する',[3,1,2],1],
+['好きな曲を1曲、何もせずに聴く',[0,1,3],5],['紅茶かコーヒーをいれる',[0,2],5],['洗い物か洗濯物を1回分やる',[0],5],['友達1人に近況を送る',[0,1],5],['今日の良かったことを3つ思い出す',[3,1],5],['スマホの写真を20枚整理する',[1,0],5],['席を立って、少し遠くまで歩く',[2],5],['机の引き出しを1つ整理する',[2,0],5],['紙の本を2ページだけ読む',[3,0],5],['明日着る服を頭の中で決める',[3],5],
+['一駅ぶん、または近所を散歩する',[0,1],15],['本を1章読む',[0,1,3],15],['床1部屋ぶんを掃除する',[0],15],['シャワーを浴びるか、湯船に入る',[0],15],['ラジオか音声番組を1本聴く',[1,0],15],['後回しにしていた用事を1つだけ始める',[2,0],15],['誰かと雑談する',[2],15],['部屋を暗くして、静かな音楽を流す',[3],15]];
+const WHY={auto:'手が勝手に開くタイプには、手を使う行動が合います。',stop:'終わりがはっきりしている行動なら、「あと1本」になりません。',bore:'ゆっくり進む行動で、待つ感覚を取り戻します。',life:'少しでも進むと、後回しの重さが減ります。'};
+
+let S={res:[],log:{},alt:[]};
+try{const o=JSON.parse(localStorage.getItem('dopagaki-v1'));if(o)S={...S,...o}}catch(e){}
+const store=()=>{try{localStorage.setItem('dopagaki-v1',JSON.stringify(S));return true}catch(e){return false}};
+let V={tab:'home',a:[],q:0,place:0,mins:5,idea:0};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const last=()=>S.res[S.res.length-1];
+
+function show(t){
+ V.tab=t;
+ for(const s of ['home','quiz','result','alt','log'])$(s).hidden=s!==t;
+ const n=['quiz','result'].includes(t)?'home':t;
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ ({quiz:quiz,result:result,alt:alt,log:log}[t]||(()=>{}))();
+ scrollTo(0,0);
+}
+function quiz(){
+ $('prog').innerHTML=Q.map((_,i)=>`<i class="${i<=V.q?'on':''}"></i>`).join('');
+ $('qno').textContent=`この2週間のこと ${V.q+1} / ${Q.length}`;
+ $('qtext').textContent=Q[V.q][1];
+ $('opts').innerHTML=OPT.map((o,i)=>`<button data-v="${i}" aria-pressed="${V.a[V.q]===i}">${o}</button>`).join('');
+ $('back').textContent=V.q?'1つ戻る':'やめる';
+}
+function calc(){
+ const ax={auto:0,stop:0,bore:0,life:0};
+ Q.forEach((q,i)=>ax[q[0]]+=V.a[i]);
+ const sum=Object.values(ax).reduce((a,b)=>a+b,0);
+ const top=Object.keys(ax).reduce((m,k)=>ax[k]>ax[m]?k:m,'auto');
+ return{d:day(),p:Math.round(sum/36*100),ax,top};
+}
+const level=p=>LV.find(l=>p<=l[0])[1];
+function result(){
+ const r=last();if(!r)return show('home');
+ $('pct').innerHTML=r.p+'<small>%</small>';$('level').textContent=level(r.p);
+ const pv=S.res[S.res.length-2],d=pv?r.p-pv.p:0;
+ $('diff').textContent=pv?(d<0?`前回より ${-d}ポイント下がりました`:d>0?`前回より ${d}ポイント上がりました`:'前回と同じです'):'2週間後にもう一度やると、変化がわかります';
+ $('axes').innerHTML=Object.keys(AX).map(k=>{const p=Math.round(r.ax[k]/9*100);return`<div class="${k===r.top&&r.p?'top':''}"><span>${AX[k]}</span><i><span style="width:${p}%"></span></i><em>${p}%</em></div>`}).join('');
+ const t=r.p?TY[r.top]:['ドパガキではありません','全部「ない」でした。','今の距離感のままで大丈夫です。'];
+ $('type').textContent=t[0];$('tdesc').textContent=t[1];$('tip').textContent=t[2];
+ $('x').href='https://x.com/intent/post?text='+encodeURIComponent(share(r));
+}
+const share=r=>`私のドパガキ度は${r.p}%「${level(r.p)}」${r.p?'\nタイプ:'+TY[r.top][0]:''}\n#ドパガキ診断${SHARE_URL?'\n'+SHARE_URL:''}`;
+const pool=()=>{let p=I.filter(i=>i[1].includes(V.place)&&i[2]===V.mins);return p};
+function alt(){
+ $('place').innerHTML=PL.map((p,i)=>`<button data-p="${i}" aria-pressed="${V.place===i}">${p}</button>`).join('');
+ $('mins').innerHTML=MN.map(m=>`<button data-m="${m}" aria-pressed="${V.mins===m}">${m}分</button>`).join('');
+ const p=pool();$('idea').textContent=p[V.idea%p.length][0];
+ const r=last();$('why').textContent=r&&r.p?WHY[r.top]:'診断すると、タイプに合わせたひとことが出ます。';
+}
+function avg(a,b){const v=[];for(let i=a;i<b;i++){const x=S.log[day(i)];if(x!=null)v.push(x)}return v.length?{m:Math.round(v.reduce((s,x)=>s+x,0)/v.length),n:v.length}:null}
+function log(d){
+ d=typeof d==='string'?d:($('date').value||day());
+ $('date').value=d;$('date').max=day();
+ const has=S.log[d]!=null;$('min').value=has?S.log[d]:'';$('del').hidden=!has;$('save').textContent=has?'この日の記録を直す':'記録する';
+ const c=avg(0,7),p=avg(7,14);
+ if(!c){$('headsub').textContent='ショートを見た時間';$('head').innerHTML='<small>今日の分を入れると、ここから比べられます</small>'}
+ else if(!p){$('headsub').textContent=`直近7日の平均(${c.n}日分)`;$('head').innerHTML=`${c.m}<small>分 / 日。来週、減ったか比べます</small>`}
+ else{const x=c.m-p.m;$('headsub').textContent=`その前の7日と比べて(1日平均 ${p.m}分 → ${c.m}分)`;$('head').innerHTML=x?`${Math.abs(x)}<small>分 / 日 ${x<0?'減りました':'増えました'}</small>`:'<small>変わっていません</small>'}
+ const ds=[6,5,4,3,2,1,0].map(day),mx=Math.max(30,...ds.map(k=>S.log[k]??0));
+ $('bars').innerHTML=ds.map(k=>{const v=S.log[k];return`<button data-d="${k}" class="${v==null?'no ':''}${k===d?'sel':''}" aria-label="${k} ${v==null?'記録なし':v+'分'}">${v??''}<i style="height:${(v??0)/mx*138}px"></i></button>`}).join('');
+ $('days').innerHTML=ds.map((k,i)=>`<span>${i===6?'今日':+k.slice(8)+'日'}</span>`).join('');
+ const n=S.alt.filter(k=>k>=day(6)).length;$('altcount').textContent=`この7日で、代わりの行動を ${n}回 やりました。`;
+}
+const lock=k=>$(k).addEventListener.bind($(k),'click');
+lock('start')(()=>{V.a=[];V.q=0;show('quiz')});
+lock('again')(()=>{V.a=[];V.q=0;show('quiz')});
+lock('opts')(e=>{const b=e.target.closest('button');if(!b)return;V.a[V.q]=+b.dataset.v;
+ if(V.q<Q.length-1){V.q++;quiz();$('qtext').focus({preventScroll:true})}else{S.res.push(calc());S.res=S.res.slice(-50);store();show('result')}});
+lock('back')(()=>{if(V.q){V.q--;quiz()}else show(last()?'result':'home')});
+lock('toalt')(()=>show('alt'));
+lock('copy')(async()=>{try{await navigator.clipboard.writeText(share(last()));$('copy').textContent='コピーしました'}catch(e){$('copy').textContent='コピーできませんでした'}setTimeout(()=>$('copy').textContent='結果をコピー',2000)});
+lock('place')(e=>{const b=e.target.closest('button');if(b){V.place=+b.dataset.p;V.idea=0;$('didmsg').textContent='';alt()}});
+lock('mins')(e=>{const b=e.target.closest('button');if(b){V.mins=+b.dataset.m;V.idea=0;$('didmsg').textContent='';alt()}});
+lock('other')(()=>{V.idea++;$('didmsg').textContent='';alt()});
+lock('did')(()=>{S.alt.push(day());S.alt=S.alt.slice(-1000);store();V.idea++;alt();$('didmsg').textContent=`記録しました。今日 ${S.alt.filter(k=>k===day()).length}回目です。`});
+$('quick').innerHTML=[0,15,30,60,120].map(m=>`<button data-m="${m}">${m}分</button>`).join('');
+lock('quick')(e=>{const b=e.target.closest('button');if(b)$('min').value=b.dataset.m});
+lock('bars')(e=>{const b=e.target.closest('button');if(b){$('msg').textContent='';log(b.dataset.d)}});
+$('date').addEventListener('change',()=>{$('msg').textContent='';log($('date').value||day())});
+lock('save')(()=>{const v=$('min').value,n=Math.round(+v),d=$('date').value;
+ if(v===''||!(n>=0&&n<=1440)){$('msg').textContent='0〜1440の分数を入れてください。';return}
+ if(!d||d>day()){$('msg').textContent='今日までの日付を選んでください。';return}
+ S.log[d]=n;const ok=store();log(d);$('msg').textContent=ok?'記録しました。':'この画面では保存できません。閉じると消えます。'});
+lock('del')(()=>{const d=$('date').value;delete S.log[d];store();log(d);$('msg').textContent='消しました。'});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{$('msg').textContent='';if(b.dataset.go==='log')$('date').value=day();show(b.dataset.go==='home'&&last()?'result':b.dataset.go)}));
+
+const side='<g fill="#fff"><circle cx="82" cy="92" r="5"/><circle cx="82" cy="110" r="5"/><circle cx="82" cy="128" r="5"/><rect x="8" y="142" width="44" height="4" rx="2"/><rect x="8" y="150" width="30" height="4" rx="2"/></g>';
+const F=[
+'<rect width="90" height="160" fill="#f3b61f"/><path d="M0 112h90v48H0z" fill="#d98e10"/><path d="M22 84h46c0 20-10 30-23 30S22 104 22 84z" fill="#d9202e"/><ellipse cx="45" cy="84" rx="23" ry="6" fill="#ffe9b0"/><circle cx="38" cy="83" r="4" fill="#fff"/><circle cx="38" cy="83" r="2" fill="#f3a01f"/><path d="M52 82 74 48M56 83 80 52" stroke="#6b3a12" stroke-width="2.4"/><path d="M36 70q-5-7 0-14t0-14M48 70q-5-7 0-14t0-14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
+'<rect width="90" height="160" fill="#2a6fdb"/><path d="M0 118h90v42H0z" fill="#174c9f"/><path d="M27 120c-4-26 4-40 18-40s22 14 18 40z" fill="#f4f1ea"/><path d="M28 72 26 44l13 9h12l13-9-2 28c-2 12-9 17-17 17s-15-5-17-17z" fill="#f4f1ea"/><path d="M29 49l8 6-7 6zM61 49l-8 6 7 6z" fill="#f0a3a3"/><circle cx="38" cy="66" r="3" fill="#161616"/><circle cx="52" cy="66" r="3" fill="#161616"/><path d="M41 75q4 4 8 0" fill="none" stroke="#161616" stroke-width="2" stroke-linecap="round"/><path d="M63 116q16-4 10-24" fill="none" stroke="#f4f1ea" stroke-width="7" stroke-linecap="round"/>',
+'<rect width="90" height="160" fill="#d9202e"/><path d="M0 0h30l24 160H0z" fill="#b01522"/><ellipse cx="45" cy="130" rx="26" ry="6" fill="#7d0d17"/><circle cx="46" cy="44" r="10" fill="#ffd9b8"/><path d="M35 43c0-16 22-16 22 0-6-6-14-6-22 0z" fill="#161616"/><path d="M46 56v34M46 62 24 46M46 62l22-16M46 88 30 126M46 88l14 18-4 22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'];
+$('feed').innerHTML=[...F,F[0]].map(f=>`<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice">${f}${side}</svg>`).join('');
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({V,date:$('date').value,min:$('min').value}));
+const boot=d=>{if(d?.V)V=d.V;const t=V.tab==='home'&&last()&&!d?.V?'result':V.tab;if(d?.date)$('date').value=d.date;show(t);if(d?.min)$('min').value=d.min};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
